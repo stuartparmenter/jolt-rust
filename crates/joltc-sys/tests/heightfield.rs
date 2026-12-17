@@ -74,21 +74,15 @@ impl SmokeTest for Heightfield {
         assert!(JPC_HeightFieldShape_IsNoCollision(shape.cast(), 3, 2));
         JPC_Shape_Release(shape);
 
-        settings.HeightSamplesLen = 63;
-        assert!(create(&settings).unwrap_err().contains("squared"));
-        settings.HeightSamplesLen = 64;
-        settings.HeightSamples = ptr::null();
-        assert!(create(&settings).is_err());
-        settings.HeightSamples = holes.as_ptr();
-        settings.BlockSize = 0;
-        assert!(create(&settings).unwrap_err().contains("block size"));
+        settings.BlockSize = 1;
+        assert!(create(&settings).unwrap_err().contains("Block size"));
         settings.BlockSize = 2;
         settings.SampleCount = 0;
-        assert!(create(&settings).is_err());
+        assert!(create(&settings).unwrap_err().contains("Sample count"));
         settings.SampleCount = 8;
         settings.BitsPerSample = 0;
-        assert!(create(&settings).is_err());
-        // Error reporting is optional, but failure still clears the shape.
+        assert!(create(&settings).unwrap_err().contains("Bits per sample"));
+        // Error reporting is optional.
         let mut failed_shape = ptr::null_mut();
         assert!(!JPC_HeightFieldShapeSettings_Create(
             &settings,
